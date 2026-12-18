@@ -1,0 +1,54 @@
+START
+  CONSTANT INTEGER HIGH_WATER = 50, MEDIUM_WATER = 20, CROWD_LIMIT = 3
+  DECLARE STRING area, level
+  DECLARE INTEGER choice, water, count
+  DECLARE BOOLEAN cracks
+  REPEAT
+    OUTPUT "1. Report  2. Check my area  3. Exit"
+    INPUT choice
+    IF choice = 1 THEN
+      CALL GetReport(area, water, cracks)
+      count = CountReports(area) + 1
+      level = AssessRisk(water, cracks, count)
+      CALL SendAlert(area, level)
+      CALL SaveReport(area, water, cracks, level)
+    ELSE IF choice = 2 THEN
+      INPUT area
+      CALL ShowStatus(area)
+    ELSE IF choice <> 3 THEN
+      OUTPUT "Please pick 1, 2 or 3"
+    END IF
+  UNTIL choice = 3
+  OUTPUT "Stay safe. Goodbye!"
+STOP
+
+PROCEDURE GetReport(REF area, REF water, REF cracks)
+  REPEAT
+    INPUT area, water, cracks
+    IF area = "" OR water < 0 THEN
+      OUTPUT "Please check your area and water height"
+    END IF
+  UNTIL area <> "" AND water >= 0
+END PROCEDURE
+
+FUNCTION AssessRisk(water, cracks, count) RETURNS STRING
+  IF water >= HIGH_WATER OR cracks = TRUE THEN
+    RETURN "RED"
+  ELSE IF water >= MEDIUM_WATER OR count >= CROWD_LIMIT THEN
+    RETURN "YELLOW"
+  ELSE
+    RETURN "GREEN"
+  END IF
+END FUNCTION
+
+PROCEDURE SendAlert(area, level)
+  IF level = "RED" THEN
+    OUTPUT "Move to higher ground now"
+    NOTIFY residents and responders in area
+  ELSE IF level = "YELLOW" THEN
+    OUTPUT "Get ready and pack essentials"
+  ELSE
+    OUTPUT "Stay watchful"
+  END IF
+END PROCEDURE
+ 
